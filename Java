@@ -1,0 +1,231 @@
+// Program 2: Demonstration of OOP Principles (Encapsulation, Inheritance, Polymorphism, Abstraction)
+
+abstract class Animal {
+    abstract void sound();
+}
+
+class Dog extends Animal {
+    private String name;
+
+    Dog(String name) { this.name = name; }
+
+    void sound() { System.out.println(name + " barks"); }
+}
+
+public class OOPDemo {
+    public static void main(String[] args) {
+        Animal a = new Dog("Tommy");
+        a.sound();
+    }
+}
+
+// Program 3: Handling Checked, Unchecked and Custom Exceptions
+
+class CustomException extends Exception {
+    CustomException(String msg) { super(msg); }
+}
+
+public class ExceptionDemo {
+    static void check(int age) throws CustomException {
+        if (age < 18) throw new CustomException("Not eligible");
+        else System.out.println("Eligible");
+    }
+
+    public static void main(String[] args) {
+        try {
+            int a = 10 / 0;
+        } catch (ArithmeticException e) {
+            System.out.println("Unchecked: " + e);
+        }
+
+        try {
+            check(16);
+        } catch (CustomException e) {
+            System.out.println("Custom: " + e.getMessage());
+        }
+    }
+}
+
+// Program 4: Random Access File Read and Write Operations
+
+import java.io.*;
+
+public class RAFDemo {
+    public static void main(String[] args) throws Exception {
+        RandomAccessFile file = new RandomAccessFile("test.txt", "rw");
+
+        file.writeUTF("Hello");
+        file.seek(0);
+        System.out.println(file.readUTF());
+
+        file.close();
+    }
+}
+
+// Program 5: Demonstration of Collection Classes (List, Set, Map)
+
+import java.util.*;
+
+public class CollectionDemo {
+    public static void main(String[] args) {
+        List<Integer> list = new ArrayList<>();
+        list.add(10); list.add(20);
+
+        Set<Integer> set = new HashSet<>();
+        set.add(10); set.add(10);
+
+        Map<Integer, String> map = new HashMap<>();
+        map.put(1, "A"); map.put(2, "B");
+
+        System.out.println(list);
+        System.out.println(set);
+        System.out.println(map);
+    }
+}
+
+// Program 6: Thread Synchronization using Ticket Booking Example
+
+class Booking {
+    int seats = 2;
+
+    synchronized void book(String name) {
+        if (seats > 0) {
+            System.out.println(name + " booked seat");
+            seats--;
+        } else {
+            System.out.println(name + " failed");
+        }
+    }
+}
+
+class MyThread extends Thread {
+    Booking b;
+    String name;
+
+    MyThread(Booking b, String name) {
+        this.b = b; this.name = name;
+    }
+
+    public void run() { b.book(name); }
+}
+
+public class SyncDemo {
+    public static void main(String[] args) {
+        Booking b = new Booking();
+        new MyThread(b, "A").start();
+        new MyThread(b, "B").start();
+        new MyThread(b, "C").start();
+    }
+}
+
+// Program 7: CRUD Operations on Student Table using JDBC
+
+import java.sql.*;
+
+public class JDBCDemo {
+    public static void main(String[] args) throws Exception {
+        Connection con = DriverManager.getConnection(
+            "jdbc:mysql://localhost:3306/test", "root", "root");
+
+        Statement st = con.createStatement();
+
+        st.executeUpdate("INSERT INTO student VALUES(1,'Sai')");
+        ResultSet rs = st.executeQuery("SELECT * FROM student");
+
+        while (rs.next())
+            System.out.println(rs.getInt(1) + " " + rs.getString(2));
+
+        st.executeUpdate("UPDATE student SET name='Teja' WHERE id=1");
+        st.executeUpdate("DELETE FROM student WHERE id=1");
+
+        con.close();
+    }
+}
+
+// Program 8: Simple Calculator using GridLayout with Exception Handling
+
+import java.awt.*;
+import java.awt.event.*;
+
+public class Calculator extends Frame implements ActionListener {
+    TextField t = new TextField();
+    String s = "";
+
+    Calculator() {
+        setLayout(new BorderLayout());
+        add(t, BorderLayout.NORTH);
+
+        Panel p = new Panel(new GridLayout(4,4));
+        String btns = "123+456-789*0/%=";
+
+        for (char c : btns.toCharArray()) {
+            Button b = new Button("" + c);
+            b.addActionListener(this);
+            p.add(b);
+        }
+
+        add(p);
+        setSize(300,300);
+        setVisible(true);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        try {
+            String cmd = e.getActionCommand();
+            if (cmd.equals("="))
+                t.setText("" + eval(s));
+            else {
+                s += cmd;
+                t.setText(s);
+            }
+        } catch (Exception ex) {
+            t.setText("Error");
+        }
+    }
+
+    double eval(String exp) {
+        try {
+            return (double) new javax.script.ScriptEngineManager()
+                .getEngineByName("JavaScript")
+                .eval(exp);
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    public static void main(String[] args) {
+        new Calculator();
+    }
+}
+
+
+// Program 9: Handling Mouse Events using Adapter Classes
+
+import java.awt.*;
+import java.awt.event.*;
+
+public class MouseDemo extends Frame {
+    String msg = "";
+
+    MouseDemo() {
+        addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) { msg="Clicked"; repaint(); }
+            public void mousePressed(MouseEvent e) { msg="Pressed"; repaint(); }
+            public void mouseReleased(MouseEvent e) { msg="Released"; repaint(); }
+            public void mouseEntered(MouseEvent e) { msg="Entered"; repaint(); }
+            public void mouseExited(MouseEvent e) { msg="Exited"; repaint(); }
+        });
+
+        setSize(300,300);
+        setVisible(true);
+    }
+
+    public void paint(Graphics g) {
+        g.drawString(msg, 130, 150);
+
+    }
+
+    public static void main(String[] args) {
+        new MouseDemo();
+    }
+}
